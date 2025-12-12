@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Lucky110 Game - Full Games</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;padding:20px;text-align:center}
+.box{background:white;padding:20px;border-radius:10px;max-width:600px;margin:auto;box-shadow:0 0 10px #ccc}
+input,button,select{padding:10px;margin:5px;width:90%;font-size:16px}
+button{cursor:pointer}
+#slotResult,#zooResult,#dragonResult,#gorilaResult,#spingaResult,#penguinResult{margin-top:10px; font-weight:bold;}
+</style>
+</head>
+<body>
+<h2>Lucky110 Game - Full Version</h2>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+<input id="email" placeholder="Email">
+<input id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="showRegister()">Create Account</button>
+</div>
+
+<!-- REGISTER -->
+<div class="box" id="regBox" style="display:none">
+<h3>Create Account</h3>
+<input id="r_email" placeholder="Email">
+<input id="r_pass" placeholder="Password">
+<input id="r_ref" placeholder="Referral (optional)">
+<button onclick="register()">Register</button>
+<button onclick="showLogin()">Back</button>
+</div>
+
+<!-- GAME DASHBOARD -->
+<div class="box" id="gameBox" style="display:none">
+<h2>Welcome: <span id="uemail"></span></h2>
+<h3>Coins: <span id="coins"></span></h3>
+<button onclick="dailyReward()">Daily Reward</button>
+<hr>
+<h3>Games</h3>
+<button onclick="dragonVsTiger()">Dragon vs Tiger Fight (5 coins)</button><div id="dragonResult"></div>
+<button onclick="zooRoulette()">Zoo Roulette (5 coins)</button><div id="zooResult"></div>
+<button onclick="sweetBonanza()">Sweet Bonanza (Slot Machine 5 coins)</button><div id="slotResult"></div>
+<button onclick="gorilaRealmi()">Gorila Realmi (Dice Roll 5 coins)</button><div id="gorilaResult"></div>
+<button onclick="spinga()">Spinga (Coin Flip 5 coins)</button><div id="spingaResult"></div>
+<button onclick="penguinQuest()">PenguinQuest (Number Guess 5 coins)</button><div id="penguinResult"></div>
+<hr>
+<h3>Deposit Coins</h3>
+<input id="depositAmount" placeholder="Amount">
+<select id="depositMethod">
+<option value="JazzCash">JazzCash</option>
+<option value="EasyPaisa">EasyPaisa</option>
+</select>
+<p>Send money to:</p>
+<p>JazzCash: Saira Khatoon, 03053555655</p>
+<p>EasyPaisa: Saira Khatoon, 03322619252</p>
+<input id="depositAccount" placeholder="Your Number/Account">
+<button onclick="requestDeposit()">Deposit</button>
+<hr>
+<h3>Withdraw Coins</h3>
+<input id="withdrawAmount" placeholder="Amount">
+<select id="withdrawMethod">
+<option value="JazzCash">JazzCash</option>
+<option value="EasyPaisa">EasyPaisa</option>
+</select>
+<input id="withdrawAccount" placeholder="Your Number/Account">
+<button onclick="requestWithdraw()">Request Withdraw</button>
+<hr>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="box" id="adminLogin">
+<h2>Admin Login</h2>
+<input id="a_user" placeholder="Admin Username">
+<input id="a_pass" placeholder="Admin Password">
+<button onclick="adminLogin()">Login</button>
+</div>
+<div class="box" id="adminPanel" style="display:none">
+<h2>Admin Panel</h2>
+<button onclick="showUsers()">View Users</button>
+<button onclick="showDeposits()">View Deposits</button>
+<button onclick="showWithdraws()">View Withdraws</button>
+<div id="usersBox"></div>
+<div id="depositBox"></div>
+<div id="withdrawBox"></div>
+</div>
+
+<script>
+// --------- LOCAL STORAGE SIMULATION ---------
+let current = null;
+const ADMIN = {username:'sammar110',password:'110786'};
+function getUsers(){return JSON.parse(localStorage.getItem('users')||'[]');}
+function setUsers(users){localStorage.setItem('users',JSON.stringify(users));}
+function getDeposits(){return JSON.parse(localStorage.getItem('deposits')||'[]');}
+function setDeposits(d){localStorage.setItem('deposits',JSON.stringify(d));}
+function getWithdraws(){return JSON.parse(localStorage.getItem('withdraws')||'[]');}
+function setWithdraws(w){localStorage.setItem('withdraws',JSON.stringify(w));}
+
+// ---------- USER FUNCTIONS ----------
+function login(){let e=document.getElementById('email').value;let p=document.getElementById('pass').value;let users=getUsers();let u=users.find(x=>x.email===e && x.password===p);if(u){current=u; showGame();} else alert('Wrong credentials');}
+function register(){let e=document.getElementById('r_email').value;let p=document.getElementById('r_pass').value;let r=document.getElementById('r_ref').value;let users=getUsers();if(users.find(x=>x.email===e)){alert('Email exists'); return;} users.push({email:e,password:p,coins:0,deposits:0,lastReward:'',ref:r});setUsers(users);alert('Registered'); showLogin();}
+function showRegister(){loginBox.style.display='none';regBox.style.display='block';}
+function showLogin(){regBox.style.display='none';loginBox.style.display='block';}
+function showGame(){loginBox.style.display='none';regBox.style.display='none';gameBox.style.display='block'; display();}
+function display(){uemail.innerText=current.email;coins.innerText=current.coins;}
+function dailyReward(){let today=new Date().toDateString();if(current.lastReward===today){alert('Already claimed today'); return;} current.coins+=10; current.lastReward=today; updateUser(); alert('Daily reward +10 coins'); display();}
+function updateUser(){let users=getUsers();let index=users.findIndex(x=>x.email===current.email);users[index]=current;setUsers(users);}
+function logout(){current=null; location.reload();}
+
+// ---------- GAMES FUNCTIONS ----------
+function dragonVsTiger(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let choice=prompt('Choose Dragon or Tiger').toLowerCase();let winner=Math.random()<0.5?'dragon':'tiger';let win=choice===winner?10:0;current.coins+=win;updateUser();dragonResult.innerHTML=`Winner: ${winner.toUpperCase()}. You ${win>0?'won 10 coins!':'lost 5 coins'}`;display();}
+function zooRoulette(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let animals=['🐵','🦁','🐯','🐼','🐸'];let chosen=animals[Math.floor(Math.random()*animals.length)];let win=(chosen==='🐵'||chosen==='🦁')?10:0;current.coins+=win;updateUser();zooResult.innerHTML=`Rolled: ${chosen}. You ${win>0?'won 10 coins!':'lost 5 coins'}`;display();}
+function sweetBonanza(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let symbols=['🍒','🍋','🍉','⭐','7️⃣'];let reel1=symbols[Math.floor(Math.random()*symbols.length)];let reel2=symbols[Math.floor(Math.random()*symbols.length)];let reel3=symbols[Math.floor(Math.random()*symbols.length)];let win=0;if(reel1===reel2 && reel2===reel3){win=50;} else if(reel1===reel2 || reel2===reel3 || reel1===reel3){win=10;}current.coins+=win;updateUser();slotResult.innerHTML=`🎰 ${reel1} | ${reel2} | ${reel3} 🎰<br>${win>0?'You won '+win+' coins!':'No match, try again!'}`;display();}
+function gorilaRealmi(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let roll=Math.floor(Math.random()*6)+1+Math.floor(Math.random()*6)+1;let win=roll>7?10:0;current.coins+=win;updateUser();gorilaResult.innerHTML=`You rolled ${roll}. You ${win>0?'won 10 coins!':'lost 5 coins'}`;display();}
+function spinga(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let choice=prompt('Heads or Tails?').toLowerCase();let result=Math.random()<0.5?'heads':'tails';let win=choice===result?10:0;current.coins+=win;updateUser();spingaResult.innerHTML=`Result: ${result}. You ${win>0?'won 10 coins!':'lost 5 coins'}`;display();}
+function penguinQuest(){if(current.coins<5){alert('Not enough coins'); return;}current.coins-=5;let guess=parseInt(prompt('Guess a number 1-10'));let num=Math.floor(Math.random()*10)+1;let win=guess===num?10:0;current.coins+=win;updateUser();penguinResult.innerHTML=`Number: ${num}. You ${win>0?'won 10 coins!':'lost 5 coins'}`;display();}
+
+// ---------- DEPOSIT/WITHDRAW FUNCTIONS ----------
+function requestDeposit(){let amt=parseInt(depositAmount.value);let method=depositMethod.value;let acc=depositAccount.value;if(!amt||amt<=0){alert('Invalid amount');return;}let deposits=getDeposits();deposits.push({id:'d'+Date.now(),userEmail:current.email,amount:amt,method:method,account:acc,status:'pending'});setDeposits(deposits);alert('Deposit request submitted');}
+function requestWithdraw(){let amt=parseInt(withdrawAmount.value);let method=withdrawMethod.value;let acc=withdrawAccount.value;if(current.coins<amt){alert('Not enough coins');return;}let withdraws=getWithdraws();withdraws.push({id:'w'+Date.now(),userEmail:current.email,amount:amt,method:method,account:acc,status:'pending'});setWithdraws(withdraws);alert('Withdraw request submitted');}
+
+// ---------- ADMIN FUNCTIONS ----------
+function adminLogin(){let u=document.getElementById('a_user').value;let p=document.getElementById('a_pass').value;if(u===ADMIN.username && p===ADMIN.password){adminLogin.style.display='none'; adminPanel.style.display='block';} else alert('Wrong admin credentials');}
+function showUsers(){let users=getUsers();let html='<h3>Users</h3>';users.forEach(u=>{html+=`<div>${u.email} | Coins: ${u.coins}</div>`});usersBox.innerHTML=html;}
+function showDeposits(){let deposits=getDeposits().filter(x=>x.status==='pending');let html='<h3>Pending Deposits</h3>';deposits.forEach(d=>{html+=`<div>${d.userEmail} | ${d.amount} | ${d.method}<br><button onclick="approveDeposit('${d.id}')">Approve</button><button onclick="rejectDeposit('${d.id}')">Reject</button></div>`});depositBox.innerHTML=html;}
+function approveDeposit(id){let deposits=getDeposits();let d=deposits.find(x=>x.id===id);let users=getUsers();let u=users.find(x=>x.email===d.userEmail);let bonus=u.deposits>=1?Math.round(d.amount*0.2):0;u.coins+=d.amount+bonus;u.deposits+=1;setUsers(users);d.status='approved';setDeposits(deposits);showDeposits();}
+function rejectDeposit(id){let deposits=getDeposits();let d=deposits.find(x=>x.id===id);d.status='rejected';setDeposits(deposits);showDeposits();}
+function showWithdraws(){let withdraws=getWithdraws().filter(x=>x.status==='pending');let html='<h3>Pending Withdraws</h3>';withdraws.forEach(w=>{html+=`<div>${w.userEmail} | ${w.amount} | ${w.method}<br><button onclick="approveWithdraw('${w.id}')">Approve</button><button onclick="rejectWithdraw('${w.id}')">Reject</button></div>`});withdrawBox.innerHTML=html;}
+function approveWithdraw(id){let withdraws=getWithdraws();let w=withdraws.find(x=>x.id===id);let users=getUsers();let u=users.find(x=>x.email===w.userEmail);if(u.coins<w.amount){alert('Not enough coins'); return;}u.coins-=w.amount;setUsers(users);w.status='approved';setWithdraws(withdraws);showWithdraws();}
+function rejectWithdraw(id){let withdraws=getWithdraws();let w=withdraws.find(x=>x.id===id);w.status='rejected';setWithdraws(withdraws);showWithdraws();}
+</script>
+</body>
+</html>
